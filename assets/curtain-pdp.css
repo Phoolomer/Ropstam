@@ -1,0 +1,595 @@
+/* ============================================================
+   curtain-pdp.css
+   Styles for the custom London Blind / Curtain Product Detail Page.
+   Design direction: refined British luxury — warm whites, soft linen
+   tones, precise typography, restrained motion.
+   ============================================================ */
+
+/* ---------- CSS Custom Properties ---------- */
+:root {
+  --pdp-bg:          #faf9f7;
+  --pdp-surface:     #ffffff;
+  --pdp-border:      #e4e0d8;
+  --pdp-border-light:#f0ece4;
+
+  --pdp-text:        #1a1814;
+  --pdp-text-muted:  #6b6560;
+  --pdp-text-light:  #9c9690;
+
+  --pdp-accent:      #1a1814;   /* near-black for buttons */
+  --pdp-accent-text: #ffffff;
+
+  --pdp-row-hover:   #f5f3ee;
+
+  --pdp-font-display: 'Cormorant Garamond', Georgia, serif;
+  --pdp-font-body:    'DM Sans', system-ui, sans-serif;
+
+  --pdp-radius:      2px;
+  --pdp-radius-lg:   4px;
+  --pdp-transition:  200ms ease;
+
+  --pdp-max-w:       1200px;
+}
+
+/* ---------- Google Fonts Import ---------- */
+@import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=DM+Sans:wght@300;400;500&display=swap');
+
+/* ---------- Outer wrapper ---------- */
+.curtain-pdp {
+  background: var(--pdp-bg);
+  font-family: var(--pdp-font-body);
+  color: var(--pdp-text);
+  padding: 0 0 80px;
+}
+
+/* ---------- Breadcrumb ---------- */
+.curtain-pdp__breadcrumb {
+  padding: 16px 24px;
+  font-size: 11px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--pdp-text-muted);
+  max-width: var(--pdp-max-w);
+  margin: 0 auto;
+}
+
+.curtain-pdp__breadcrumb .sep {
+  margin: 0 8px;
+  opacity: 0.4;
+}
+
+/* ---------- Two-column layout ---------- */
+.curtain-pdp__layout {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0;
+  max-width: var(--pdp-max-w);
+  margin: 0 auto;
+  min-height: 70vh;
+}
+
+@media (max-width: 860px) {
+  .curtain-pdp__layout {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* ---------- Gallery ---------- */
+.curtain-pdp__gallery {
+  display: flex;
+  flex-direction: row-reverse;
+  gap: 10px;
+  padding: 0 12px 0 0;
+}
+
+@media (max-width: 860px) {
+  .curtain-pdp__gallery {
+    flex-direction: column;
+    padding: 0;
+  }
+}
+
+.curtain-pdp__gallery-main {
+  flex: 1;
+  background: var(--pdp-border-light);
+  overflow: hidden;
+}
+
+.curtain-pdp__gallery-main img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  transition: transform 500ms ease;
+}
+
+.curtain-pdp__gallery-main img:hover {
+  transform: scale(1.02);
+}
+
+.curtain-pdp__gallery-thumbs {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  width: 74px;
+}
+
+@media (max-width: 860px) {
+  .curtain-pdp__gallery-thumbs {
+    flex-direction: row;
+    width: 100%;
+    overflow-x: auto;
+  }
+}
+
+.curtain-pdp__thumb {
+  flex-shrink: 0;
+  width: 74px;
+  height: 74px;
+  border: 1px solid var(--pdp-border);
+  background: var(--pdp-border-light);
+  padding: 0;
+  cursor: pointer;
+  overflow: hidden;
+  opacity: 0.6;
+  transition: opacity var(--pdp-transition), border-color var(--pdp-transition);
+}
+
+.curtain-pdp__thumb.is-active,
+.curtain-pdp__thumb:hover {
+  opacity: 1;
+  border-color: var(--pdp-text);
+}
+
+.curtain-pdp__thumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+/* ---------- Details panel ---------- */
+.curtain-pdp__details {
+  padding: 24px 24px 24px 40px;
+  background: var(--pdp-surface);
+  display: flex;
+  flex-direction: column;
+}
+
+@media (max-width: 860px) {
+  .curtain-pdp__details {
+    padding: 24px;
+  }
+}
+
+.curtain-pdp__title {
+  font-family: var(--pdp-font-display);
+  font-size: clamp(22px, 3vw, 32px);
+  font-weight: 500;
+  letter-spacing: 0.01em;
+  line-height: 1.2;
+  margin: 0 0 10px;
+}
+
+.curtain-pdp__description {
+  font-size: 13px;
+  color: var(--pdp-text-muted);
+  line-height: 1.6;
+  margin: 0 0 28px;
+}
+
+/* ---------- Form rows ---------- */
+.curtain-form__row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border-top: 1px solid var(--pdp-border-light);
+  padding: 12px 0;
+  min-height: 50px;
+}
+
+.curtain-form__label-wrap {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex: 1;
+}
+
+.curtain-form__label {
+  font-size: 12px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--pdp-text-muted);
+  white-space: nowrap;
+  min-width: 110px;
+}
+
+.curtain-form__value {
+  font-size: 14px;
+  color: var(--pdp-text);
+}
+
+.curtain-form__select-btn {
+  background: none;
+  border: none;
+  cursor: pointer;
+  padding: 8px;
+  color: var(--pdp-text-muted);
+  transition: color var(--pdp-transition);
+  margin-left: auto;
+}
+
+.curtain-form__select-btn:hover {
+  color: var(--pdp-text);
+}
+
+/* Dropdown rows */
+.curtain-form__row--dropdown {
+  gap: 12px;
+}
+
+.curtain-form__control-wrap {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex: 1;
+  justify-content: flex-end;
+}
+
+.curtain-form__select {
+  appearance: none;
+  -webkit-appearance: none;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6' viewBox='0 0 10 6'%3E%3Cpath d='M1 1l4 4 4-4' stroke='%236b6560' stroke-width='1.5' fill='none'/%3E%3C/svg%3E") no-repeat right 10px center;
+  background-color: transparent;
+  border: 1px solid var(--pdp-border);
+  border-radius: var(--pdp-radius);
+  padding: 8px 32px 8px 12px;
+  font-family: var(--pdp-font-body);
+  font-size: 13px;
+  color: var(--pdp-text);
+  cursor: pointer;
+  min-width: 120px;
+  transition: border-color var(--pdp-transition), background-color var(--pdp-transition);
+}
+
+.curtain-form__select:focus {
+  outline: none;
+  border-color: var(--pdp-text);
+}
+
+.curtain-form__select:hover {
+  background-color: var(--pdp-row-hover);
+}
+
+.curtain-form__info-btn {
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  border: 1px solid var(--pdp-border);
+  background: none;
+  font-size: 11px;
+  color: var(--pdp-text-muted);
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  flex-shrink: 0;
+  transition: border-color var(--pdp-transition), color var(--pdp-transition);
+}
+
+.curtain-form__info-btn:hover {
+  border-color: var(--pdp-text);
+  color: var(--pdp-text);
+}
+
+/* Tooltip */
+.curtain-form__info-btn::after {
+  content: attr(data-tooltip);
+  position: absolute;
+  right: 30px;
+  top: 50%;
+  transform: translateY(-50%);
+  background: var(--pdp-text);
+  color: var(--pdp-accent-text);
+  font-size: 11px;
+  padding: 6px 10px;
+  border-radius: var(--pdp-radius);
+  white-space: nowrap;
+  max-width: 200px;
+  white-space: normal;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity var(--pdp-transition);
+  z-index: 10;
+}
+
+.curtain-form__info-btn:hover::after {
+  opacity: 1;
+}
+
+/* ---------- Add-on buttons ---------- */
+.curtain-form__addons {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  margin: 24px 0 16px;
+}
+
+.curtain-form__addon-btn {
+  border: 1px solid var(--pdp-border);
+  background: none;
+  padding: 12px;
+  font-family: var(--pdp-font-body);
+  font-size: 13px;
+  color: var(--pdp-text-muted);
+  cursor: pointer;
+  border-radius: var(--pdp-radius);
+  letter-spacing: 0.03em;
+  transition: border-color var(--pdp-transition), color var(--pdp-transition), background var(--pdp-transition);
+}
+
+.curtain-form__addon-btn:hover,
+.curtain-form__addon-btn.is-active {
+  border-color: var(--pdp-text);
+  color: var(--pdp-text);
+  background: var(--pdp-row-hover);
+}
+
+/* ---------- Add to cart button ---------- */
+.curtain-form__atc-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  width: 100%;
+  padding: 16px 24px;
+  background: var(--pdp-accent);
+  color: var(--pdp-accent-text);
+  border: none;
+  border-radius: var(--pdp-radius);
+  font-family: var(--pdp-font-body);
+  font-size: 15px;
+  cursor: pointer;
+  letter-spacing: 0.04em;
+  transition: opacity var(--pdp-transition), transform var(--pdp-transition);
+  position: relative;
+  overflow: hidden;
+}
+
+.curtain-form__atc-btn::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: rgba(255,255,255,0.08);
+  opacity: 0;
+  transition: opacity var(--pdp-transition);
+}
+
+.curtain-form__atc-btn:hover::before {
+  opacity: 1;
+}
+
+.curtain-form__atc-btn:active {
+  transform: scale(0.99);
+}
+
+.curtain-form__atc-btn:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.curtain-form__atc-price {
+  font-family: var(--pdp-font-display);
+  font-size: 20px;
+  font-weight: 500;
+  letter-spacing: 0.02em;
+  transition: opacity 150ms ease;
+}
+
+.curtain-form__atc-price.is-loading {
+  opacity: 0.4;
+}
+
+.curtain-form__atc-label {
+  font-size: 13px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+/* ---------- Modal Overlay ---------- */
+.curtain-modal-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(26, 24, 20, 0.55);
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
+  z-index: 1000;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  opacity: 0;
+  transition: opacity 250ms ease;
+}
+
+.curtain-modal-overlay:not([hidden]) {
+  display: flex;
+}
+
+.curtain-modal-overlay.is-visible {
+  opacity: 1;
+}
+
+.curtain-modal {
+  background: var(--pdp-surface);
+  width: 100%;
+  max-width: 760px;
+  max-height: 90vh;
+  overflow-y: auto;
+  border-radius: var(--pdp-radius-lg) var(--pdp-radius-lg) 0 0;
+  padding: 32px 32px 0;
+  position: relative;
+  transform: translateY(40px);
+  transition: transform 300ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.curtain-modal-overlay.is-visible .curtain-modal {
+  transform: translateY(0);
+}
+
+@media (min-width: 860px) {
+  .curtain-modal-overlay {
+    align-items: center;
+  }
+  .curtain-modal {
+    border-radius: var(--pdp-radius-lg);
+    max-height: 80vh;
+  }
+}
+
+.curtain-modal__close {
+  position: absolute;
+  top: 20px;
+  right: 20px;
+  background: none;
+  border: none;
+  cursor: pointer;
+  padding: 8px;
+  color: var(--pdp-text-muted);
+  transition: color var(--pdp-transition);
+}
+
+.curtain-modal__close:hover {
+  color: var(--pdp-text);
+}
+
+/* Two-column inside modal */
+.curtain-modal__panels {
+  display: grid;
+  grid-template-columns: 1fr 2fr;
+  gap: 32px;
+}
+
+@media (max-width: 600px) {
+  .curtain-modal__panels {
+    grid-template-columns: 1fr;
+  }
+}
+
+.curtain-modal__heading {
+  font-family: var(--pdp-font-display);
+  font-size: 20px;
+  font-weight: 500;
+  margin: 0 0 20px;
+  letter-spacing: 0.01em;
+}
+
+/* Swatch grid */
+.curtain-modal__swatches {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 12px;
+}
+
+/* Colour panel gets more columns */
+.curtain-modal__panel:last-child .curtain-modal__swatches {
+  grid-template-columns: repeat(5, 1fr);
+}
+
+@media (max-width: 600px) {
+  .curtain-modal__panel:last-child .curtain-modal__swatches {
+    grid-template-columns: repeat(4, 1fr);
+  }
+}
+
+/* Swatch button */
+.swatch-btn {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  background: none;
+  border: none;
+  cursor: pointer;
+  padding: 4px;
+  border-radius: var(--pdp-radius);
+  transition: opacity var(--pdp-transition);
+}
+
+.swatch-btn:hover {
+  opacity: 0.8;
+}
+
+.swatch-btn.is-selected .swatch-btn__colour,
+.swatch-btn.is-selected img {
+  outline: 2px solid var(--pdp-text);
+  outline-offset: 2px;
+}
+
+.swatch-btn__colour {
+  display: block;
+  width: 56px;
+  height: 56px;
+  border-radius: var(--pdp-radius);
+}
+
+.swatch-btn img {
+  width: 56px;
+  height: 56px;
+  object-fit: cover;
+  border-radius: var(--pdp-radius);
+}
+
+.swatch-btn__label {
+  font-size: 10px;
+  color: var(--pdp-text-muted);
+  text-align: center;
+  letter-spacing: 0.03em;
+}
+
+/* Confirm button */
+.curtain-modal__footer {
+  position: sticky;
+  bottom: 0;
+  background: var(--pdp-surface);
+  padding: 20px 0 24px;
+  margin-top: 24px;
+}
+
+.curtain-modal__confirm-btn {
+  width: 100%;
+  padding: 14px 24px;
+  background: var(--pdp-accent);
+  color: var(--pdp-accent-text);
+  border: none;
+  border-radius: var(--pdp-radius);
+  font-family: var(--pdp-font-body);
+  font-size: 14px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: opacity var(--pdp-transition);
+}
+
+.curtain-modal__confirm-btn:hover {
+  opacity: 0.88;
+}
+
+/* ---------- Price update animation ---------- */
+@keyframes priceFlash {
+  0%   { opacity: 0.3; transform: scale(0.95); }
+  60%  { opacity: 1;   transform: scale(1.04); }
+  100% { opacity: 1;   transform: scale(1); }
+}
+
+.curtain-form__atc-price.price-updated {
+  animation: priceFlash 320ms ease forwards;
+}
+
+/* ---------- Placeholder ---------- */
+.curtain-pdp__placeholder {
+  width: 100%;
+  height: 100%;
+  min-height: 400px;
+  background: var(--pdp-border-light);
+}

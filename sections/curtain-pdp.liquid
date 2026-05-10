@@ -1,0 +1,288 @@
+{% comment %}
+  ============================================================
+  Section: curtain-pdp.liquid
+  Purpose: Custom Product Detail Page for London Blind/Curtain products.
+           Handles dynamic pricing based on Width → Fabric Panel mapping
+           and user-selected Drop variant — all without exposing Fabric
+           Panel variants on the front end.
+
+  Metafields expected (namespace: curtain):
+    - curtain.width_options      → JSON array of width objects
+    - curtain.fabric_panel_map   → JSON object mapping width → panel count
+    - curtain.pricing_table      → JSON 2D object: pricing_table[panels][drop] = price (in pence)
+    - curtain.chain_side_options → JSON array of strings
+    - curtain.chain_colour_options → JSON array of strings
+    - curtain.installation_height_options → JSON array of strings
+  ============================================================
+{% endcomment %}
+
+{%- liquid
+  assign product = product
+  assign current_variant = product.selected_or_first_available_variant
+
+  -%}
+  {%- comment %} Parse metafields --%}
+  {%- assign width_options_raw      = product.metafields.curtain.width_options.value -%}
+  {%- assign fabric_panel_map_raw   = product.metafields.curtain.fabric_panel_map.value -%}
+  {%- assign pricing_table_raw      = product.metafields.curtain.pricing_table.value -%}
+  {%- assign chain_sides            = product.metafields.curtain.chain_side_options.value -%}
+  {%- assign chain_colours          = product.metafields.curtain.chain_colour_options.value -%}
+  {%- assign install_heights        = product.metafields.curtain.installation_height_options.value -%}
+
+  {%- comment %} Drop variants (the only variants shown to the user) --%}
+  {%- assign drop_variants = product.variants | where: "option1", "Drop" -%}
+
+<div
+  class="curtain-pdp"
+  id="curtain-pdp-{{ section.id }}"
+  data-product-id="{{ product.id }}"
+  data-width-options="{{ width_options_raw | escape }}"
+  data-fabric-panel-map="{{ fabric_panel_map_raw | escape }}"
+  data-pricing-table="{{ pricing_table_raw | escape }}"
+>
+
+  <!-- ===== BREADCRUMB ===== -->
+  <nav class="curtain-pdp__breadcrumb" aria-label="Breadcrumb">
+    <span>Curtains</span>
+    <span class="sep">/</span>
+    <span>Pleated Curtains</span>
+    <span class="sep">/</span>
+    <span>{{ product.title }}</span>
+  </nav>
+
+  <div class="curtain-pdp__layout">
+
+    <!-- ===== GALLERY ===== -->
+    <div class="curtain-pdp__gallery">
+      <div class="curtain-pdp__gallery-main">
+        {% if product.images.size > 0 %}
+          <img
+            id="gallery-main-img"
+            src="{{ product.images[0] | img_url: '800x800', crop: 'center' }}"
+            alt="{{ product.images[0].alt | escape }}"
+            width="800"
+            height="800"
+          >
+        {% else %}
+          {{ 'product-1' | placeholder_svg_tag: 'curtain-pdp__placeholder' }}
+        {% endif %}
+      </div>
+
+      <div class="curtain-pdp__gallery-thumbs">
+        {% for image in product.images limit: 5 %}
+          <button
+            class="curtain-pdp__thumb{% if forloop.first %} is-active{% endif %}"
+            data-src="{{ image | img_url: '800x800', crop: 'center' }}"
+            aria-label="View image {{ forloop.index }}"
+          >
+            <img
+              src="{{ image | img_url: '120x120', crop: 'center' }}"
+              alt="{{ image.alt | escape }}"
+              width="120"
+              height="120"
+              loading="lazy"
+            >
+          </button>
+        {% endfor %}
+      </div>
+    </div>
+
+    <!-- ===== PRODUCT FORM ===== -->
+    <div class="curtain-pdp__details">
+
+      <h1 class="curtain-pdp__title">{{ product.title }}</h1>
+      <p class="curtain-pdp__description">{{ product.description }}</p>
+
+      {%- form 'product', product, id: 'curtain-product-form', class: 'curtain-form' -%}
+
+        {%- comment %} Hidden input — will be updated by JS to a real variant ID --%}
+        <input type="hidden" name="id" id="curtain-variant-id" value="{{ current_variant.id }}">
+        <input type="hidden" name="quantity" value="1">
+
+        <!-- Fabric selector (visual only, triggers panel logic) -->
+        <div class="curtain-form__row">
+          <div class="curtain-form__label-wrap">
+            <label class="curtain-form__label">Fabric</label>
+            <span class="curtain-form__value" id="selected-fabric">{{ product.metafields.curtain.default_fabric | default: 'Cotton' }}</span>
+          </div>
+          <button type="button" class="curtain-form__select-btn" id="btn-open-fabric" aria-haspopup="dialog">
+            <svg width="10" height="6" viewBox="0 0 10 6"><path d="M1 1l4 4 4-4" stroke="currentColor" stroke-width="1.5" fill="none"/></svg>
+          </button>
+        </div>
+
+        <!-- Colour selector (visual only) -->
+        <div class="curtain-form__row">
+          <div class="curtain-form__label-wrap">
+            <label class="curtain-form__label">Colour</label>
+            <span class="curtain-form__value" id="selected-colour">{{ product.metafields.curtain.default_colour | default: 'White' }}</span>
+          </div>
+          <button type="button" class="curtain-form__select-btn" id="btn-open-colour" aria-haspopup="dialog">
+            <svg width="10" height="6" viewBox="0 0 10 6"><path d="M1 1l4 4 4-4" stroke="currentColor" stroke-width="1.5" fill="none"/></svg>
+          </button>
+        </div>
+
+        <!-- Width dropdown (drives fabric panel count) -->
+        <div class="curtain-form__row curtain-form__row--dropdown">
+          <label class="curtain-form__label" for="select-width">Width</label>
+          <div class="curtain-form__control-wrap">
+            <select class="curtain-form__select" id="select-width" name="properties[Width]">
+              {%- if width_options_raw != blank -%}
+                {%- assign width_options = width_options_raw -%}
+                {%- for w in width_options -%}
+                  <option value="{{ w.value }}">{{ w.label }}</option>
+                {%- endfor -%}
+              {%- else -%}
+                <!-- Fallback widths if metafield not set -->
+                <option value="60">60cm</option>
+                <option value="90">90cm</option>
+                <option value="120">120cm</option>
+                <option value="150">150cm</option>
+                <option value="180" selected>180cm</option>
+                <option value="210">210cm</option>
+                <option value="240">240cm</option>
+              {%- endif -%}
+            </select>
+            <button type="button" class="curtain-form__info-btn" aria-label="Width help" data-tooltip="Measure the full width of your window recess or wall to wall.">?</button>
+          </div>
+        </div>
+
+        <!-- Drop dropdown (visible variant selector) -->
+        <div class="curtain-form__row curtain-form__row--dropdown">
+          <label class="curtain-form__label" for="select-drop">Drop</label>
+          <div class="curtain-form__control-wrap">
+            <select class="curtain-form__select" id="select-drop" name="properties[Drop]">
+              {%- for variant in product.variants -%}
+                {%- if variant.option1 contains 'cm' or variant.title contains 'Drop' or variant.option1 contains 'Drop' -%}
+                  {%- comment %} Only show Drop-related variants --%}
+                  <option
+                    value="{{ variant.option1 }}"
+                    data-variant-id="{{ variant.id }}"
+                    data-price="{{ variant.price }}"
+                    {% if variant == current_variant %}selected{% endif %}
+                  >{{ variant.option1 }}</option>
+                {%- endif -%}
+              {%- else -%}
+                <!-- Fallback drops if variants not set up -->
+                <option value="100" data-drop="100">100cm</option>
+                <option value="120" data-drop="120">120cm</option>
+                <option value="150" data-drop="150">150cm</option>
+                <option value="160" data-drop="160">160cm</option>
+                <option value="180" data-drop="180">180cm</option>
+                <option value="210" data-drop="210">210cm</option>
+                <option value="240" data-drop="240">240cm</option>
+              {%- endfor -%}
+            </select>
+            <button type="button" class="curtain-form__info-btn" aria-label="Drop help" data-tooltip="Measure from the top of the blind fitting position to the desired bottom of the blind.">?</button>
+          </div>
+        </div>
+
+        <!-- Chain Side -->
+        <div class="curtain-form__row curtain-form__row--dropdown">
+          <label class="curtain-form__label" for="select-chain-side">Chain Side</label>
+          <div class="curtain-form__control-wrap">
+            <select class="curtain-form__select" id="select-chain-side" name="properties[Chain Side]">
+              {%- if chain_sides != blank -%}
+                {%- for side in chain_sides -%}
+                  <option value="{{ side }}">{{ side }}</option>
+                {%- endfor -%}
+              {%- else -%}
+                <option value="Left" selected>Left</option>
+                <option value="Right">Right</option>
+              {%- endif -%}
+            </select>
+            <button type="button" class="curtain-form__info-btn" aria-label="Chain side help" data-tooltip="Select which side you'd like the control chain to hang.">?</button>
+          </div>
+        </div>
+
+        <!-- Chain Colour -->
+        <div class="curtain-form__row curtain-form__row--dropdown">
+          <label class="curtain-form__label" for="select-chain-colour">Chain Colour</label>
+          <div class="curtain-form__control-wrap">
+            <select class="curtain-form__select" id="select-chain-colour" name="properties[Chain Colour]">
+              {%- if chain_colours != blank -%}
+                {%- for colour in chain_colours -%}
+                  <option value="{{ colour }}">{{ colour }}</option>
+                {%- endfor -%}
+              {%- else -%}
+                <option value="Chrome" selected>Chrome</option>
+                <option value="White">White</option>
+                <option value="Brown">Brown</option>
+              {%- endif -%}
+            </select>
+          </div>
+        </div>
+
+        <!-- Installation Height -->
+        <div class="curtain-form__row curtain-form__row--dropdown">
+          <label class="curtain-form__label" for="select-install-height">Installation Height</label>
+          <div class="curtain-form__control-wrap">
+            <select class="curtain-form__select" id="select-install-height" name="properties[Installation Height]">
+              {%- if install_heights != blank -%}
+                {%- for h in install_heights -%}
+                  <option value="{{ h }}">{{ h }}</option>
+                {%- endfor -%}
+              {%- else -%}
+                <option value="100cm (min)" selected>100cm (min)</option>
+                <option value="150cm">150cm</option>
+                <option value="200cm">200cm</option>
+                <option value="250cm">250cm</option>
+              {%- endif -%}
+            </select>
+            <button type="button" class="curtain-form__info-btn" aria-label="Installation height help" data-tooltip="Minimum ceiling height required for correct installation.">?</button>
+          </div>
+        </div>
+
+        <!-- Hidden panel count (updated by JS, sent as line item property) -->
+        <input type="hidden" name="properties[Fabric Panels]" id="hidden-panel-count" value="">
+
+        <!-- Add-on buttons -->
+        <div class="curtain-form__addons">
+          <button type="button" class="curtain-form__addon-btn" id="btn-add-power">Add Power</button>
+          <button type="button" class="curtain-form__addon-btn" id="btn-add-fitting">Add Fitting</button>
+        </div>
+
+        <!-- Add to Cart -->
+        <button
+          type="submit"
+          class="curtain-form__atc-btn"
+          id="curtain-atc-btn"
+          {% unless current_variant.available %}disabled{% endunless %}
+        >
+          <span class="curtain-form__atc-price" id="dynamic-price">
+            {{ current_variant.price | money }}
+          </span>
+          <span class="curtain-form__atc-label">
+            {% if current_variant.available %}Add to cart{% else %}Sold out{% endif %}
+          </span>
+        </button>
+
+      {%- endform -%}
+    </div><!-- /.curtain-pdp__details -->
+
+  </div><!-- /.curtain-pdp__layout -->
+
+</div><!-- /.curtain-pdp -->
+
+<!-- ===== FABRIC / COLOUR MODAL ===== -->
+{% render 'curtain-modal', product: product %}
+
+{% schema %}
+{
+  "name": "Curtain PDP",
+  "tag": "section",
+  "class": "curtain-pdp-section",
+  "settings": [
+    {
+      "type": "checkbox",
+      "id": "show_breadcrumb",
+      "label": "Show breadcrumb",
+      "default": true
+    }
+  ],
+  "presets": [
+    {
+      "name": "Curtain PDP"
+    }
+  ]
+}
+{% endschema %}

@@ -1,0 +1,165 @@
+{
+  "_comment": "curtain-metafields-setup.json — Reference for Shopify Metafield configuration. Create these in Admin → Settings → Custom data → Products.",
+
+  "metafields": [
+    {
+      "namespace": "curtain",
+      "key": "width_options",
+      "type": "json",
+      "description": "Array of width options shown in the Width dropdown. Each item has { value, label }.",
+      "example": [
+        { "value": "60",  "label": "60cm"  },
+        { "value": "90",  "label": "90cm"  },
+        { "value": "120", "label": "120cm" },
+        { "value": "150", "label": "150cm" },
+        { "value": "180", "label": "180cm" },
+        { "value": "210", "label": "210cm" },
+        { "value": "240", "label": "240cm" }
+      ]
+    },
+    {
+      "namespace": "curtain",
+      "key": "fabric_panel_map",
+      "type": "json",
+      "description": "Maps width (cm string) to the number of Fabric Panels required. This count is hidden from the customer but stored as a line item property and used for pricing.",
+      "example": {
+        "60":  1,
+        "90":  1,
+        "120": 2,
+        "150": 2,
+        "180": 3,
+        "210": 3,
+        "240": 4
+      }
+    },
+    {
+      "namespace": "curtain",
+      "key": "pricing_table",
+      "type": "json",
+      "description": "2D price table: pricingTable[panelCount][drop] = price in pence (GBP). panelCount and drop are both string keys.",
+      "example": {
+        "1": {
+          "100": 4500,
+          "120": 5000,
+          "150": 5500,
+          "160": 5800,
+          "180": 6000,
+          "210": 6600,
+          "240": 7200
+        },
+        "2": {
+          "100": 7500,
+          "120": 8000,
+          "150": 8800,
+          "160": 9200,
+          "180": 9600,
+          "210": 10600,
+          "240": 11600
+        },
+        "3": {
+          "100": 10500,
+          "120": 11200,
+          "150": 12000,
+          "160": 12600,
+          "180": 13200,
+          "210": 14400,
+          "240": 15800
+        },
+        "4": {
+          "100": 13500,
+          "120": 14400,
+          "150": 15600,
+          "160": 16400,
+          "180": 17200,
+          "210": 18800,
+          "240": 20600
+        }
+      }
+    },
+    {
+      "namespace": "curtain",
+      "key": "fabric_options",
+      "type": "json",
+      "description": "Fabric swatches shown in the modal. Each item: { name, hex, swatch_image_url (optional) }.",
+      "example": [
+        { "name": "Cotton",  "hex": "#f5ede4" },
+        { "name": "Linen",   "hex": "#e8dccf" },
+        { "name": "Velvet",  "hex": "#9c7b6a" },
+        { "name": "Blackout","hex": "#3a3530" },
+        { "name": "Sheer",   "hex": "#f0ece8" }
+      ]
+    },
+    {
+      "namespace": "curtain",
+      "key": "colour_options",
+      "type": "json",
+      "description": "Colour swatches shown in the modal. Each item: { name, hex, swatch_image_url (optional) }.",
+      "example": [
+        { "name": "Powder",    "hex": "#e8a598" },
+        { "name": "Blush",     "hex": "#f0c4be" },
+        { "name": "Mustard",   "hex": "#c8a832" },
+        { "name": "Sage",      "hex": "#8aaa6c" },
+        { "name": "Terracotta","hex": "#d45030" },
+        { "name": "Forest",    "hex": "#1a5c3c" },
+        { "name": "Sky",       "hex": "#8ab0d4" },
+        { "name": "Burgundy",  "hex": "#6a1c28" },
+        { "name": "Petal",     "hex": "#e8c8c0" },
+        { "name": "Emerald",   "hex": "#2a7a50" },
+        { "name": "White",     "hex": "#f8f6f2" },
+        { "name": "Ecru",      "hex": "#e8e0d0" },
+        { "name": "Stone",     "hex": "#c8c0b0" },
+        { "name": "Charcoal",  "hex": "#4a4640" },
+        { "name": "Slate",     "hex": "#7a8090" },
+        { "name": "Dusk",      "hex": "#8890a8" },
+        { "name": "Ink",       "hex": "#2a2c3c" },
+        { "name": "Mink",      "hex": "#b0a098" },
+        { "name": "Vanilla",   "hex": "#f0e8d0" },
+        { "name": "Dove",      "hex": "#d0cec8" }
+      ]
+    },
+    {
+      "namespace": "curtain",
+      "key": "chain_side_options",
+      "type": "json",
+      "description": "Chain side choices.",
+      "example": ["Left", "Right"]
+    },
+    {
+      "namespace": "curtain",
+      "key": "chain_colour_options",
+      "type": "json",
+      "description": "Chain colour choices.",
+      "example": ["Chrome", "White", "Brown", "Brushed Nickel"]
+    },
+    {
+      "namespace": "curtain",
+      "key": "installation_height_options",
+      "type": "json",
+      "description": "Installation height choices.",
+      "example": ["100cm (min)", "150cm", "200cm", "250cm", "300cm"]
+    },
+    {
+      "namespace": "curtain",
+      "key": "default_fabric",
+      "type": "single_line_text_field",
+      "description": "Default fabric name shown before the user opens the picker.",
+      "example": "Cotton"
+    },
+    {
+      "namespace": "curtain",
+      "key": "default_colour",
+      "type": "single_line_text_field",
+      "description": "Default colour name shown before the user opens the picker.",
+      "example": "White"
+    }
+  ],
+
+  "product_variants": {
+    "_comment": "Set up two option types under the product. Only Drop variants appear in the UI; Fabric Panel variants are hidden.",
+    "option1_name": "Drop",
+    "option1_values": ["100cm", "120cm", "150cm", "160cm", "180cm", "210cm", "240cm"],
+    "option2_name": "Fabric Panels (Internal)",
+    "option2_note": "This option/variant type is NEVER rendered in the storefront. Its price is overridden dynamically by the pricing table. You may set all prices to 0 and let the JS handle display.",
+    "option2_values": ["1 Panel", "2 Panels", "3 Panels", "4 Panels"]
+  }
+}

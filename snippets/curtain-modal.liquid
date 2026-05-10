@@ -1,0 +1,106 @@
+{% comment %}
+  ============================================================
+  Snippet: curtain-modal.liquid
+  Purpose: Renders the Fabric + Colour picker modal.
+           Data is driven by product metafields:
+             curtain.fabric_options  → JSON array: [{name, hex, swatch_image_url}]
+             curtain.colour_options  → JSON array: [{name, hex, swatch_image_url}]
+  ============================================================
+{% endcomment %}
+
+{%- assign fabric_opts  = product.metafields.curtain.fabric_options.value -%}
+{%- assign colour_opts  = product.metafields.curtain.colour_options.value -%}
+
+<div
+  class="curtain-modal-overlay"
+  id="curtain-modal-overlay"
+  role="dialog"
+  aria-modal="true"
+  aria-labelledby="curtain-modal-title"
+  hidden
+>
+  <div class="curtain-modal">
+    <button class="curtain-modal__close" id="curtain-modal-close" aria-label="Close">
+      <svg width="16" height="16" viewBox="0 0 16 16"><path d="M2 2l12 12M14 2L2 14" stroke="currentColor" stroke-width="1.5"/></svg>
+    </button>
+
+    <div class="curtain-modal__panels">
+
+      <!-- FABRIC PANEL -->
+      <div class="curtain-modal__panel">
+        <h2 class="curtain-modal__heading" id="curtain-modal-title">Choose Fabric</h2>
+        <div class="curtain-modal__swatches" id="fabric-swatches">
+          {%- if fabric_opts != blank -%}
+            {%- for fabric in fabric_opts -%}
+              <button
+                class="swatch-btn"
+                data-type="fabric"
+                data-value="{{ fabric.name | escape }}"
+                aria-label="{{ fabric.name }}"
+              >
+                {%- if fabric.swatch_image_url != blank -%}
+                  <img src="{{ fabric.swatch_image_url }}" alt="{{ fabric.name }}" width="64" height="64" loading="lazy">
+                {%- else -%}
+                  <span class="swatch-btn__colour" style="background: {{ fabric.hex | default: '#ccc' }};"></span>
+                {%- endif -%}
+                <span class="swatch-btn__label">{{ fabric.name }}</span>
+              </button>
+            {%- endfor -%}
+          {%- else -%}
+            <!-- Fallback demo swatches -->
+            {% assign demo_fabrics = 'Cotton,Linen,Velvet,Blackout,Sheer' | split: ',' %}
+            {% assign demo_hex = '#e8a598,#e8c4b8,#d4a0a0,#c8b4a8,#f0e0d0' | split: ',' %}
+            {% for name in demo_fabrics %}
+              <button class="swatch-btn" data-type="fabric" data-value="{{ name }}">
+                <span class="swatch-btn__colour" style="background:{{ demo_hex[forloop.index0] }};"></span>
+                <span class="swatch-btn__label">{{ name }}</span>
+              </button>
+            {% endfor %}
+          {%- endif -%}
+        </div>
+      </div>
+
+      <!-- COLOUR PANEL -->
+      <div class="curtain-modal__panel">
+        <h2 class="curtain-modal__heading">Choose Colour</h2>
+        <div class="curtain-modal__swatches" id="colour-swatches">
+          {%- if colour_opts != blank -%}
+            {%- for col in colour_opts -%}
+              <button
+                class="swatch-btn"
+                data-type="colour"
+                data-value="{{ col.name | escape }}"
+                aria-label="{{ col.name }}"
+              >
+                {%- if col.swatch_image_url != blank -%}
+                  <img src="{{ col.swatch_image_url }}" alt="{{ col.name }}" width="64" height="64" loading="lazy">
+                {%- else -%}
+                  <span class="swatch-btn__colour" style="background: {{ col.hex | default: '#ccc' }};"></span>
+                {%- endif -%}
+                <span class="swatch-btn__label">{{ col.name }}</span>
+              </button>
+            {%- endfor -%}
+          {%- else -%}
+            <!-- Fallback demo colour swatches -->
+            {% assign demo_cols  = 'Powder,Blush,Mustard,Sage,Terracotta,Forest,Sky,Burgundy,Petal,Emerald,Salmon,Rose,Ochre,Olive,Brick,Pine,Cornflower,Maroon,Dusty Rose,Bottle' | split: ',' %}
+            {% assign demo_chex  = '#e8a598,#f0c4be,#c8a832,#8aaa6c,#d45030,#1a5c3c,#8ab0d4,#6a1c28,#e8c8c0,#2a7a50,#e07060,#d48090,#c09820,#7a9050,#c04020,#1a4c2c,#7090c8,#782030,#d4a4a8,#1e5c30' | split: ',' %}
+            {% for name in demo_cols %}
+              <button class="swatch-btn" data-type="colour" data-value="{{ name }}">
+                <span class="swatch-btn__colour" style="background:{{ demo_chex[forloop.index0] }};"></span>
+                <span class="swatch-btn__label">{{ name }}</span>
+              </button>
+            {% endfor %}
+          {%- endif -%}
+        </div>
+      </div>
+
+    </div><!-- /.curtain-modal__panels -->
+
+    <div class="curtain-modal__footer">
+      <button type="button" class="curtain-modal__confirm-btn" id="curtain-modal-confirm">
+        Confirm choices
+      </button>
+    </div>
+
+  </div><!-- /.curtain-modal -->
+</div><!-- /.curtain-modal-overlay -->
